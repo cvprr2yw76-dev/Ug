@@ -10,14 +10,24 @@
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #080b16; color: #f0f6fc; padding: 16px; display: flex; justify-content: center; }
+    body { background: #080b16; color: #f0f6fc; padding: 14px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 520px; }
-    header { text-align: center; margin-bottom: 20px; }
-    header h1 { font-size: 1.5rem; background: linear-gradient(90deg, #58a6ff, #bc8cff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    header p { font-size: 0.85rem; color: #8b949e; margin-top: 4px; }
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.45rem; background: linear-gradient(90deg, #58a6ff, #bc8cff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { font-size: 0.8rem; color: #8b949e; margin-top: 3px; }
 
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .tab-btn { background: #161b22; border: 1px solid #30363d; color: #c9d1d9; padding: 10px 6px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .token-bar {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 14px; display: flex; gap: 8px; align-items: center;
+    }
+    .token-bar input { flex: 1; padding: 8px 10px; font-size: 0.82rem; }
+    .token-bar button {
+      background: #1f6feb; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: #161b22; border: 1px solid #30363d; color: #c9d1d9; padding: 10px 4px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: #1f6feb; border-color: #58a6ff; color: #fff; }
 
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 16px; display: none; }
@@ -27,103 +37,175 @@
     label:first-child { margin-top: 0; }
     textarea, input, select {
       width: 100%; background: #0d1117; border: 1px solid #30363d; color: #f0f6fc;
-      padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; outline: none;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; outline: none;
     }
     textarea:focus, input:focus { border-color: #58a6ff; }
 
     .btn {
-      width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px;
+      width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 10px;
       background: linear-gradient(90deg, #238636, #2ea043); color: #fff;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      font-size: 0.92rem; font-weight: 600; cursor: pointer;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-blue { background: linear-gradient(90deg, #1f6feb, #388bfd); }
+    .btn-red { background: #da3633; }
     .btn-secondary { background: #21262d; border: 1px solid #30363d; margin-top: 8px; }
 
-    .status { margin-top: 12px; font-size: 0.85rem; color: #58a6ff; text-align: center; min-height: 20px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .status { margin-top: 10px; font-size: 0.83rem; color: #58a6ff; text-align: center; min-height: 18px; }
     .preview-box { margin-top: 14px; text-align: center; }
-    .preview-box img, .preview-box video { width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; border: 1px solid #30363d; }
+    .preview-box img, .preview-box video { width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px; border: 1px solid #30363d; }
+    audio { width: 100%; margin-top: 10px; }
     .hidden { display: none; }
-    .hint { font-size: 0.75rem; color: #8b949e; margin-top: 6px; line-height: 1.4; }
+    .hint { font-size: 0.74rem; color: #8b949e; margin-top: 6px; line-height: 1.4; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>MY AI UGC STUDIO</h1>
-      <p>Free Text-to-UGC Photo, Talking Avatar & Video</p>
+      <p>Clear UGC Photo, Text-to-Speech & Video Maker</p>
     </header>
+
+    <!-- FREE HUGGING FACE TOKEN BAR -->
+    <div class="token-bar">
+      <input type="password" id="hfTokenInput" placeholder="Paste free Hugging Face Token (hf_...)" />
+      <button onclick="saveToken()">Save</button>
+    </div>
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('image', this)">1. UGC Photo</button>
-      <button class="tab-btn" onclick="switchTab('talk', this)">2. Talk Avatar</button>
-      <button class="tab-btn" onclick="switchTab('video', this)">3. Text Video</button>
+      <button class="tab-btn" onclick="switchTab('tts', this)">2. Voice / TTS</button>
+      <button class="tab-btn" onclick="switchTab('video', this)">3. UGC Video</button>
     </div>
 
-    <!-- TAB 1: TEXT TO UGC IMAGE -->
+    <!-- TAB 1: CLEAR TEXT TO UGC IMAGE -->
     <div id="tab-image" class="card active">
-      <label>Creator & Product Description (Prompt)</label>
-      <textarea id="imgPrompt" rows="3" placeholder="Example: Young Indian girl holding a skincare serum bottle, smiling at camera, natural room lighting, selfie style"></textarea>
-
-      <label>Aspect Ratio</label>
-      <select id="imgRatio">
-        <option value="720x1280">9:16 (Reels / Shorts UGC)</option>
-        <option value="1024x1024">1:1 (Instagram Post)</option>
-        <option value="1280x720">16:9 (YouTube)</option>
+      <label>Creator Gender & Style</label>
+      <select id="creatorType">
+        <option value="A handsome 21-year-old Indian boy, clear sharp realistic face, natural skin texture">Indian Boy (Clear Face)</option>
+        <option value="A pretty 21-year-old Indian girl, clear sharp realistic face, natural skin texture">Indian Girl (Clear Face)</option>
+        <option value="">Custom (Prompt-e ja likhbo shetai)</option>
       </select>
 
-      <button class="btn" id="imgBtn" onclick="generateImage()">Generate UGC Photo</button>
+      <label>Scene & Product Description</label>
+      <textarea id="imgPrompt" rows="3" placeholder="Example: holding a skincare facewash bottle, smiling at camera, bright bedroom daylight, front camera selfie"></textarea>
+
+      <div class="row">
+        <div>
+          <label>AI Engine</label>
+          <select id="imgEngine">
+            <option value="flux-hf">FLUX Ultra-Clear (HF Token)</option>
+            <option value="pollinations">Pollinations Free (No Token)</option>
+          </select>
+        </div>
+        <div>
+          <label>Size</label>
+          <select id="imgRatio">
+            <option value="768x1024">Portrait (Reels)</option>
+            <option value="1024x1024">Square (1:1)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" id="imgBtn" onclick="generateImage()">Generate Clear UGC Photo</button>
       <div id="imgStatus" class="status"></div>
 
       <div id="imgResultBox" class="preview-box hidden">
         <img id="generatedImg" alt="Generated UGC" />
-        <button class="btn btn-secondary" onclick="useInTalkTab()">Use This Photo for Talking Video →</button>
+        <button class="btn btn-blue" onclick="goToVideoTab()">Use Photo for UGC Video →</button>
         <button class="btn btn-secondary" onclick="downloadImage()">Download Photo</button>
       </div>
     </div>
 
-    <!-- TAB 2: TALKING AVATAR (IMAGE + SCRIPT -> TALKING VIDEO) -->
-    <div id="tab-talk" class="card">
-      <label>Step 1: Upload Photo (ba Tab 1 theke pathan)</label>
-      <input type="file" id="avatarFile" accept="image/*" onchange="previewUploadedPhoto(event)" />
-      <div id="avatarPreviewWrap" class="preview-box hidden">
-        <img id="avatarPreview" style="max-height: 220px;" />
+    <!-- TAB 2: TEXT TO SPEECH & VOICE RECORDER -->
+    <div id="tab-tts" class="card">
+      <label>Dialogue / Script Likhun (Text-to-Speech)</label>
+      <textarea id="ttsText" rows="3" placeholder="Example: Hey guys! Ei product-ta ami 7 din use korchi ar result ekdom amazing!"></textarea>
+
+      <label>Voice Language & Pitch</label>
+      <div class="row">
+        <select id="ttsLang">
+          <option value="en-IN">English (Indian)</option>
+          <option value="hi-IN">Hindi / Hinglish</option>
+          <option value="bn-IN">Bengali (Bangla)</option>
+        </select>
+        <select id="ttsPitch">
+          <option value="1.15">Female Tone</option>
+          <option value="0.88">Male Tone</option>
+        </select>
       </div>
 
-      <label>Step 2: Dialogue / Script (Ki bolbe?)</label>
-      <textarea id="talkScript" rows="3" placeholder="Example: Hey guys! This serum completely changed my skin routine in just 7 days!"></textarea>
-
-      <label>Hugging Face Talking Space ID</label>
-      <input type="text" id="talkSpace" value="vinthony/SadTalker" />
-      <p class="hint">Free GPU queue thakle 30-50 second shomoy lagte pare. Space sleeping thakle browser-e Hugging Face space-ta ekbar open kore wake up kore niben.</p>
-
-      <button class="btn" id="talkBtn" onclick="generateTalkingVideo()">Generate Talking Video</button>
-      <div id="talkStatus" class="status"></div>
-
-      <div id="talkResultBox" class="preview-box hidden">
-        <video id="talkVideo" controls playsinline></video>
+      <div class="row">
+        <button class="btn btn-blue" onclick="playBrowserTTS()">▶ Listen Voice (TTS)</button>
+        <button class="btn btn-secondary" style="margin-top:12px;" onclick="stopBrowserTTS()">⏹ Stop</button>
       </div>
+
+      <hr style="border-color:#30363d; margin:16px 0;" />
+
+      <label>Video-r Jonno Voice Ready Korun (Mic Record ba Audio Upload)</label>
+      <button class="btn btn-red" id="recBtn" onclick="toggleRecording()">🎙 Start Mic Voice Recording</button>
+      <input type="file" id="audioUpload" accept="audio/*" style="margin-top:10px;" onchange="handleAudioUpload(event)" />
+
+      <div id="audioPreviewWrap" class="hidden">
+        <audio id="audioPlayer" controls></audio>
+        <button class="btn" onclick="goToVideoTab()">Use This Voice in Video →</button>
+      </div>
+      <div id="ttsStatus" class="status"></div>
     </div>
 
-    <!-- TAB 3: TEXT TO AI VIDEO -->
+    <!-- TAB 3: UGC VIDEO (INSTANT REEL + AI LIP-SYNC) -->
     <div id="tab-video" class="card">
-      <label>Video Scene Prompt</label>
-      <textarea id="vidPrompt" rows="3" placeholder="Example: Cinematic close-up of coffee pouring into a glass cup on a sunny morning table, 4k realistic"></textarea>
+      <label>Step 1: Photo Check (ba notun upload korun)</label>
+      <input type="file" id="vidPhotoInput" accept="image/*" onchange="handleVidPhotoUpload(event)" />
+      <div id="vidPhotoPreviewWrap" class="preview-box hidden">
+        <img id="vidPhotoPreview" style="max-height:180px;" />
+      </div>
 
-      <label>Hugging Face Text-to-Video Space ID</label>
-      <input type="text" id="vidSpace" value="Lightricks/LTX-Video-Distilled" />
-      <p class="hint">Hugging Face-er je kono active public Text-to-Video Space ID ekhane dilei kaaj korbe.</p>
+      <label>Step 2: Video Subtitle / Caption Text</label>
+      <input type="text" id="vidCaption" placeholder="Example: Best daily face wash under budget!" />
 
-      <button class="btn" id="vidBtn" onclick="generateTextVideo()">Generate AI Video</button>
+      <button class="btn" id="instantVidBtn" onclick="createInstantUGCVideo()">1. Create Instant UGC Video (100% Working)</button>
+      <p class="hint">Eta apnar browser-ei photo + voice + caption miliye smooth motion UGC video baniye debe (kono server busy error hobe na).</p>
+
+      <button class="btn btn-blue" id="aiLipBtn" onclick="generateAILipSync()">2. Generate AI Lip-Sync Video (HF Token)</button>
+      <p class="hint">Eta Hugging Face GPU-te face-er mukh noriye talking video banabe (upore HF Token save thakte hobe).</p>
+
       <div id="vidStatus" class="status"></div>
 
       <div id="vidResultBox" class="preview-box hidden">
-        <video id="textVideo" controls playsinline></video>
+        <video id="finalVideo" controls playsinline></video>
+        <button class="btn btn-secondary" onclick="downloadVideo()">Download Video</button>
       </div>
     </div>
   </div>
 
+  <canvas id="renderCanvas" width="720" height="1280" class="hidden"></canvas>
+
   <script>
     let currentImageBlob = null;
+    let currentAudioBlob = null;
+    let currentVideoBlob = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    // Load saved HF token
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('hf_token');
+      if (saved) document.getElementById('hfTokenInput').value = saved;
+    });
+
+    function saveToken() {
+      const val = document.getElementById('hfTokenInput').value.trim();
+      localStorage.setItem('hf_token', val);
+      alert(val ? 'Hugging Face Token Saved!' : 'Token Cleared!');
+    }
+
+    function getHFOptions() {
+      const token = (localStorage.getItem('hf_token') || '').trim();
+      return token ? { hf_token: token } : {};
+    }
 
     function switchTab(name, btn) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
@@ -132,34 +214,57 @@
       btn.classList.add('active');
     }
 
-    // 1. FREE TEXT TO UGC IMAGE (Pollinations.ai)
+    // 1. CLEAR TEXT TO UGC IMAGE
     async function generateImage() {
-      const prompt = document.getElementById('imgPrompt').value.trim();
-      if (!prompt) return alert('Age ekta prompt likhun!');
+      const creator = document.getElementById('creatorType').value;
+      const scene = document.getElementById('imgPrompt').value.trim();
+      if (!creator && !scene) return alert('Age chele/meye select korun ba prompt likhun!');
 
-      const [w, h] = document.getElementById('imgRatio').value.split('x');
+      const engine = document.getElementById('imgEngine').value;
+      const [w, h] = document.getElementById('imgRatio').value.split('x').map(Number);
       const btn = document.getElementById('imgBtn');
       const status = document.getElementById('imgStatus');
       const box = document.getElementById('imgResultBox');
+      const imgEl = document.getElementById('generatedImg');
+
+      const finalPrompt = `${creator}, ${scene}, close-up medium portrait looking at camera, sharp focus on face, detailed eyes, natural daylight, shot on iPhone 15 Pro, photorealistic, 8k uhd`;
+      const seed = Math.floor(Math.random() * 999999);
 
       btn.disabled = true;
-      status.textContent = 'UGC photo toiri hocche... (5-10 sec)';
       box.classList.add('hidden');
 
       try {
-        const ugcPrompt = encodeURIComponent(prompt + ', authentic UGC style photo, shot on smartphone, natural lighting, realistic skin texture');
-        const seed = Math.floor(Math.random() * 1000000);
-        const url = `https://image.pollinations.ai/prompt/${ugcPrompt}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+        if (engine === 'flux-hf') {
+          status.textContent = 'FLUX AI diye clear face toiri hocche... (10-20 sec)';
+          const client = await window.GradioClient.connect("black-forest-labs/FLUX.1-schnell", getHFOptions());
+          const result = await client.predict("/infer", {
+            prompt: finalPrompt,
+            seed: seed,
+            randomize_seed: false,
+            width: w,
+            height: h,
+            num_inference_steps: 4
+          });
+          const url = result.data[0].url || result.data[0];
+          const res = await fetch(url);
+          currentImageBlob = await res.blob();
+        } else {
+          status.textContent = 'Pollinations AI diye photo banano hocche...';
+          const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${w}&height=${h}&seed=${seed}&model=flux&enhance=true&nologo=true`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Server busy');
+          currentImageBlob = await res.blob();
+        }
 
-        const res = await fetch(url);
-        currentImageBlob = await res.blob();
         const objUrl = URL.createObjectURL(currentImageBlob);
-
-        document.getElementById('generatedImg').src = objUrl;
+        imgEl.src = objUrl;
+        document.getElementById('vidPhotoPreview').src = objUrl;
+        document.getElementById('vidPhotoPreviewWrap').classList.remove('hidden');
         box.classList.remove('hidden');
-        status.textContent = 'Photo ready!';
+        status.textContent = 'Clear UGC Photo Ready!';
       } catch (err) {
-        status.textContent = 'Error hoyeche, abar try korun.';
+        console.error(err);
+        status.textContent = 'Error: Upore Hugging Face Token save korun othoba AI Engine-e Pollinations select kore try korun.';
       } finally {
         btn.disabled = false;
       }
@@ -169,101 +274,218 @@
       if (!currentImageBlob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(currentImageBlob);
-      a.download = 'ugc-photo.jpg';
+      a.download = 'clear-ugc-photo.png';
       a.click();
     }
 
-    function useInTalkTab() {
-      if (!currentImageBlob) return;
-      document.getElementById('avatarPreview').src = URL.createObjectURL(currentImageBlob);
-      document.getElementById('avatarPreviewWrap').classList.remove('hidden');
-      switchTab('talk', document.querySelectorAll('.tab-btn')[1]);
+    function goToVideoTab() {
+      switchTab('video', document.querySelectorAll('.tab-btn')[2]);
     }
 
-    function previewUploadedPhoto(e) {
+    // 2. TEXT TO SPEECH & MIC RECORDING
+    function playBrowserTTS() {
+      const text = document.getElementById('ttsText').value.trim();
+      if (!text) return alert('Age dialogue likhun!');
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = document.getElementById('ttsLang').value;
+      utter.pitch = parseFloat(document.getElementById('ttsPitch').value);
+      utter.rate = 1.0;
+
+      document.getElementById('ttsStatus').textContent = 'Voice play hocche...';
+      utter.onend = () => { document.getElementById('ttsStatus').textContent = 'Voice shesh hoyeche.'; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopBrowserTTS() {
+      window.speechSynthesis.cancel();
+      document.getElementById('ttsStatus').textContent = '';
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById('recBtn');
+      const status = document.getElementById('ttsStatus');
+
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            currentAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(currentAudioBlob);
+            document.getElementById('audioPlayer').src = url;
+            document.getElementById('audioPreviewWrap').classList.remove('hidden');
+            status.textContent = 'Voice recorded! Ekhon Video tab-e jan.';
+            stream.getTracks().forEach(t => t.stop());
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = '⏹ Stop Recording';
+          status.textContent = 'Recording cholche... kotha bolun';
+        } catch (err) {
+          alert('Microphone permission allow korun!');
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.textContent = '🎙 Start Mic Voice Recording';
+      }
+    }
+
+    function handleAudioUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentAudioBlob = file;
+      document.getElementById('audioPlayer').src = URL.createObjectURL(file);
+      document.getElementById('audioPreviewWrap').classList.remove('hidden');
+      document.getElementById('ttsStatus').textContent = 'Audio file ready!';
+    }
+
+    function handleVidPhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       currentImageBlob = file;
-      document.getElementById('avatarPreview').src = URL.createObjectURL(file);
-      document.getElementById('avatarPreviewWrap').classList.remove('hidden');
+      document.getElementById('vidPhotoPreview').src = URL.createObjectURL(file);
+      document.getElementById('vidPhotoPreviewWrap').classList.remove('hidden');
     }
 
-    // 2. FREE TALKING AVATAR (TTS + Hugging Face Gradio Space)
-    async function generateTalkingVideo() {
-      const script = document.getElementById('talkScript').value.trim();
-      const spaceId = document.getElementById('talkSpace').value.trim();
-      if (!currentImageBlob) return alert('Age ekta photo upload korun ba Tab 1 theke banan!');
-      if (!script) return alert('Creator ki bolbe shei script-ta likhun!');
-
-      const btn = document.getElementById('talkBtn');
-      const status = document.getElementById('talkStatus');
-      const box = document.getElementById('talkResultBox');
+    // 3A. INSTANT BROWSER UGC VIDEO MAKER (100% RELIABLE)
+    async function createInstantUGCVideo() {
+      if (!currentImageBlob) return alert('Age Tab 1 theke photo banan ba ekhane photo upload korun!');
+      const status = document.getElementById('vidStatus');
+      const btn = document.getElementById('instantVidBtn');
+      const box = document.getElementById('vidResultBox');
+      const caption = document.getElementById('vidCaption').value.trim() || document.getElementById('ttsText').value.trim();
 
       btn.disabled = true;
       box.classList.add('hidden');
+      status.textContent = 'UGC Video render hocche (5-8 sec)...';
 
       try {
-        status.textContent = 'Step 1/2: Script theke AI Voice banano hocche...';
-        const ttsClient = await window.GradioClient.connect("innoai/Edge-TTS-Text-to-Speech");
-        const ttsRes = await ttsClient.predict("/tts_interface", {
-          text: script,
-          voice: "en-IN-NeerjaNeural - en-IN (Female)",
-          rate: 0,
-          pitch: 0
-        });
-        const audioUrl = ttsRes.data[0].url;
-        const audioBlob = await fetch(audioUrl).then(r => r.blob());
+        const canvas = document.getElementById('renderCanvas');
+        const ctx = canvas.getContext('2d');
+        const img = await createImageBitmap(currentImageBlob);
 
-        status.textContent = `Step 2/2: ${spaceId} GPU-te lip-sync video banano hocche (30-50s)...`;
-        const talkClient = await window.GradioClient.connect(spaceId);
-        const vidRes = await talkClient.predict("/test", {
-          source_image: currentImageBlob,
-          driven_audio: audioBlob,
-          preprocess: "crop",
-          still_mode: true,
-          use_enhancer: false
-        });
+        const stream = canvas.captureStream(30);
+        let audioEl = null;
+        let durationMs = 5000;
 
-        const finalVideoUrl = vidRes.data[0].url || vidRes.data[0];
-        document.getElementById('talkVideo').src = finalVideoUrl;
-        box.classList.remove('hidden');
-        status.textContent = 'Talking UGC Video Ready!';
+        if (currentAudioBlob) {
+          audioEl = new Audio(URL.createObjectURL(currentAudioBlob));
+          await new Promise(r => { audioEl.onloadedmetadata = r; });
+          durationMs = Math.min(Math.max(audioEl.duration * 1000, 3000), 20000);
+          const audioCtx = new AudioContext();
+          const src = audioCtx.createMediaElementSource(audioEl);
+          const dest = audioCtx.createMediaStreamDestination();
+          src.connect(dest);
+          src.connect(audioCtx.destination);
+          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        }
+
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          currentVideoBlob = new Blob(chunks, { type: 'video/mp4' });
+          document.getElementById('finalVideo').src = URL.createObjectURL(currentVideoBlob);
+          box.classList.remove('hidden');
+          status.textContent = 'UGC Video Ready!';
+          btn.disabled = false;
+        };
+
+        recorder.start();
+        if (audioEl) audioEl.play();
+
+        const startTime = performance.now();
+        function drawFrame(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / durationMs, 1);
+
+          // Smooth zoom-in motion
+          const scale = 1 + progress * 0.12;
+          const w = canvas.width * scale;
+          const h = canvas.height * scale;
+          const x = (canvas.width - w) / 2;
+          const y = (canvas.height - h) / 2;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, x, y, w, h);
+
+          // Caption overlay
+          if (caption) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+            ctx.fillRect(40, canvas.height - 220, canvas.width - 80, 120);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(caption.slice(0, 36), canvas.width / 2, canvas.height - 150);
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            recorder.stop();
+            if (audioEl) audioEl.pause();
+          }
+        }
+        requestAnimationFrame(drawFrame);
       } catch (err) {
         console.error(err);
-        status.textContent = 'Space-ti ekhon busy ba sleeping mode-e ache. Hugging Face-e giye space-ta wake up korun ba onno space ID din.';
-      } finally {
+        status.textContent = 'Video render-e shomoshsha hoyeche, abar try korun.';
         btn.disabled = false;
       }
     }
 
-    // 3. FREE TEXT TO VIDEO (Hugging Face Gradio Space)
-    async function generateTextVideo() {
-      const prompt = document.getElementById('vidPrompt').value.trim();
-      const spaceId = document.getElementById('vidSpace').value.trim();
-      if (!prompt) return alert('Age ekta video prompt likhun!');
+    // 3B. AI LIP-SYNC VIDEO (HUGGING FACE GPU WITH TOKEN)
+    async function generateAILipSync() {
+      if (!currentImageBlob) return alert('Age ekta photo banan ba upload korun!');
+      if (!currentAudioBlob) return alert('Age Tab 2-te giye Mic diye voice record korun ba audio file upload korun!');
+      if (!localStorage.getItem('hf_token')) return alert('Upore apnar free Hugging Face Token (hf_...) paste kore Save korun!');
 
-      const btn = document.getElementById('vidBtn');
+      const btn = document.getElementById('aiLipBtn');
       const status = document.getElementById('vidStatus');
       const box = document.getElementById('vidResultBox');
 
       btn.disabled = true;
       box.classList.add('hidden');
-      status.textContent = `${spaceId}-e video generate hocche... (30-60 sec lagte pare)`;
+      status.textContent = 'Hugging Face GPU-te AI Lip-Sync video banano hocche (30-50s)...';
 
       try {
-        const client = await window.GradioClient.connect(spaceId);
-        const result = await client.predict(0, [prompt]);
-        const videoUrl = result.data[0].url || result.data[0];
+        const client = await window.GradioClient.connect("vinthony/SadTalker", getHFOptions());
+        const res = await client.predict("/test", {
+          source_image: currentImageBlob,
+          driven_audio: currentAudioBlob,
+          preprocess: "crop",
+          still_mode: true,
+          use_enhancer: false
+        });
 
-        document.getElementById('textVideo').src = videoUrl;
+        const vidUrl = res.data[0].url || res.data[0];
+        const vidRes = await fetch(vidUrl);
+        currentVideoBlob = await vidRes.blob();
+
+        document.getElementById('finalVideo').src = URL.createObjectURL(currentVideoBlob);
         box.classList.remove('hidden');
-        status.textContent = 'AI Video Ready!';
+        status.textContent = 'AI Talking Video Ready!';
       } catch (err) {
         console.error(err);
-        status.textContent = 'Ei free GPU space-ta ekhon busy ache. Kichukkhon por abar try korun.';
+        status.textContent = 'SadTalker space-ta ekhon sleeping/busy ache. Browser-e huggingface.co/spaces/vinthony/SadTalker open kore wake up korun othoba Button 1 (Instant UGC Video) use korun.';
       } finally {
         btn.disabled = false;
       }
+    }
+
+    function downloadVideo() {
+      if (!currentVideoBlob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(currentVideoBlob);
+      a.download = 'ugc-video.mp4';
+      a.click();
     }
   </script>
 </body>
