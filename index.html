@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI UGC Studio</title>
+  <title>MY AI UGC STUDIO</title>
   <script type="module">
     import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
     window.GradioClient = Client;
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 16px; display: flex; justify-content: center; }
+    body { background: #080b16; color: #f0f6fc; padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 520px; }
     header { text-align: center; margin-bottom: 20px; }
     header h1 { font-size: 1.5rem; background: linear-gradient(90deg, #58a6ff, #bc8cff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -49,7 +49,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>AI UGC Studio</h1>
+      <h1>MY AI UGC STUDIO</h1>
       <p>Free Text-to-UGC Photo, Talking Avatar & Video</p>
     </header>
 
@@ -62,7 +62,7 @@
     <!-- TAB 1: TEXT TO UGC IMAGE -->
     <div id="tab-image" class="card active">
       <label>Creator & Product Description (Prompt)</label>
-      <textarea id="imgPrompt" rows="3" placeholder="Example: Young Indian woman holding a vitamin C serum bottle, smiling at camera, natural room lighting, selfie style"></textarea>
+      <textarea id="imgPrompt" rows="3" placeholder="Example: Young Indian girl holding a skincare serum bottle, smiling at camera, natural room lighting, selfie style"></textarea>
 
       <label>Aspect Ratio</label>
       <select id="imgRatio">
@@ -90,11 +90,11 @@
       </div>
 
       <label>Step 2: Dialogue / Script (Ki bolbe?)</label>
-      <textarea id="talkScript" rows="3" placeholder="Example: Hey guys! Ei serum-ta ami last 7 din dhore use korchi ar result dekhe ami nijey obak!"></textarea>
+      <textarea id="talkScript" rows="3" placeholder="Example: Hey guys! This serum completely changed my skin routine in just 7 days!"></textarea>
 
       <label>Hugging Face Talking Space ID</label>
       <input type="text" id="talkSpace" value="vinthony/SadTalker" />
-      <p class="hint">Note: Free GPU queue thakle 30-50 second shomoy lagte pare. Space busy thakle onno active Hugging Face Talking Space-er naam bosate parben.</p>
+      <p class="hint">Free GPU queue thakle 30-50 second shomoy lagte pare. Space sleeping thakle browser-e Hugging Face space-ta ekbar open kore wake up kore niben.</p>
 
       <button class="btn" id="talkBtn" onclick="generateTalkingVideo()">Generate Talking Video</button>
       <div id="talkStatus" class="status"></div>
@@ -111,7 +111,7 @@
 
       <label>Hugging Face Text-to-Video Space ID</label>
       <input type="text" id="vidSpace" value="Lightricks/LTX-Video-Distilled" />
-      <p class="hint">Hugging Face-er je kono public Text-to-Video Space ID ekhane dilei kaaj korbe.</p>
+      <p class="hint">Hugging Face-er je kono active public Text-to-Video Space ID ekhane dilei kaaj korbe.</p>
 
       <button class="btn" id="vidBtn" onclick="generateTextVideo()">Generate AI Video</button>
       <div id="vidStatus" class="status"></div>
@@ -268,4 +268,3 @@
   </script>
 </body>
 </html>
-
