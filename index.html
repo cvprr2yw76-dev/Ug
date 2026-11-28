@@ -1,217 +1,271 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI UGC Studio</title>
+  <script type="module">
+    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+    window.GradioClient = Client;
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0d1117; color: #f0f6fc; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 520px; }
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 1.5rem; background: linear-gradient(90deg, #58a6ff, #bc8cff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { font-size: 0.85rem; color: #8b949e; margin-top: 4px; }
 
-<title>MY AI UGC STUDIO</title>
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn { background: #161b22; border: 1px solid #30363d; color: #c9d1d9; padding: 10px 6px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #1f6feb; border-color: #58a6ff; color: #fff; }
 
-<style>
-*{box-sizing:border-box}
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 16px; display: none; }
+    .card.active { display: block; }
 
-body{
-margin:0;
-background:#080b16;
-color:white;
-font-family:Arial,sans-serif;
-}
+    label { display: block; font-size: 0.82rem; color: #8b949e; margin-bottom: 6px; margin-top: 12px; }
+    label:first-child { margin-top: 0; }
+    textarea, input, select {
+      width: 100%; background: #0d1117; border: 1px solid #30363d; color: #f0f6fc;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; outline: none;
+    }
+    textarea:focus, input:focus { border-color: #58a6ff; }
 
-header{
-padding:25px 15px;
-background:#11182b;
-text-align:center;
-border-bottom:1px solid #343b55;
-}
+    .btn {
+      width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(90deg, #238636, #2ea043); color: #fff;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: #21262d; border: 1px solid #30363d; margin-top: 8px; }
 
-header h1{
-color:#a18aff;
-font-size:25px;
-}
-
-header p{color:#aaa}
-
-.container{
-max-width:850px;
-margin:auto;
-padding:18px;
-}
-
-.card{
-background:#151d32;
-padding:20px;
-border-radius:15px;
-margin-bottom:18px;
-border:1px solid #303b58;
-}
-
-h2{
-color:#a18aff;
-font-size:19px;
-}
-
-button{
-width:100%;
-padding:14px;
-margin-top:12px;
-border:0;
-border-radius:9px;
-background:#765cff;
-color:white;
-font-size:15px;
-font-weight:bold;
-}
-
-input,textarea,select{
-width:100%;
-padding:13px;
-margin-top:12px;
-border-radius:8px;
-background:#0b1224;
-border:1px solid #394461;
-color:white;
-}
-
-textarea{height:100px}
-
-.grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-}
-
-.grid button{
-background:#252f4b;
-}
-
-#preview{
-max-width:100%;
-margin-top:15px;
-border-radius:10px;
-}
-
-#status{
-color:#9cffb0;
-margin-top:15px;
-}
-
-footer{
-text-align:center;
-padding:25px;
-color:#999;
-}
-</style>
+    .status { margin-top: 12px; font-size: 0.85rem; color: #58a6ff; text-align: center; min-height: 20px; }
+    .preview-box { margin-top: 14px; text-align: center; }
+    .preview-box img, .preview-box video { width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; border: 1px solid #30363d; }
+    .hidden { display: none; }
+    .hint { font-size: 0.75rem; color: #8b949e; margin-top: 6px; line-height: 1.4; }
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <header>
+      <h1>AI UGC Studio</h1>
+      <p>Free Text-to-UGC Photo, Talking Avatar & Video</p>
+    </header>
 
-<header>
-<h1>MY AI UGC STUDIO</h1>
-<p>Your Personal AI Creator Studio</p>
-</header>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('image', this)">1. UGC Photo</button>
+      <button class="tab-btn" onclick="switchTab('talk', this)">2. Talk Avatar</button>
+      <button class="tab-btn" onclick="switchTab('video', this)">3. Text Video</button>
+    </div>
 
-<div class="container">
+    <!-- TAB 1: TEXT TO UGC IMAGE -->
+    <div id="tab-image" class="card active">
+      <label>Creator & Product Description (Prompt)</label>
+      <textarea id="imgPrompt" rows="3" placeholder="Example: Young Indian woman holding a vitamin C serum bottle, smiling at camera, natural room lighting, selfie style"></textarea>
 
-<div class="card">
-<h2>✨ AI CREATOR STUDIO</h2>
-<p>Welcome to your personal AI workspace.</p>
+      <label>Aspect Ratio</label>
+      <select id="imgRatio">
+        <option value="720x1280">9:16 (Reels / Shorts UGC)</option>
+        <option value="1024x1024">1:1 (Instagram Post)</option>
+        <option value="1280x720">16:9 (YouTube)</option>
+      </select>
 
-<div class="grid">
-<button onclick="openTool('image')">AI Image</button>
-<button onclick="openTool('talk')">Talking Photo</button>
-<button onclick="openTool('dance')">AI Dance</button>
-<button onclick="openTool('ugc')">Product UGC</button>
-</div>
-</div>
+      <button class="btn" id="imgBtn" onclick="generateImage()">Generate UGC Photo</button>
+      <div id="imgStatus" class="status"></div>
 
-<div class="card" id="image">
-<h2>🎨 AI IMAGE GENERATOR</h2>
+      <div id="imgResultBox" class="preview-box hidden">
+        <img id="generatedImg" alt="Generated UGC" />
+        <button class="btn btn-secondary" onclick="useInTalkTab()">Use This Photo for Talking Video →</button>
+        <button class="btn btn-secondary" onclick="downloadImage()">Download Photo</button>
+      </div>
+    </div>
 
-<textarea id="imagePrompt"
-placeholder="Describe your AI character..."></textarea>
+    <!-- TAB 2: TALKING AVATAR (IMAGE + SCRIPT -> TALKING VIDEO) -->
+    <div id="tab-talk" class="card">
+      <label>Step 1: Upload Photo (ba Tab 1 theke pathan)</label>
+      <input type="file" id="avatarFile" accept="image/*" onchange="previewUploadedPhoto(event)" />
+      <div id="avatarPreviewWrap" class="preview-box hidden">
+        <img id="avatarPreview" style="max-height: 220px;" />
+      </div>
 
-<button onclick="demo('Image Generator')">
-Generate Image
-</button>
-</div>
+      <label>Step 2: Dialogue / Script (Ki bolbe?)</label>
+      <textarea id="talkScript" rows="3" placeholder="Example: Hey guys! Ei serum-ta ami last 7 din dhore use korchi ar result dekhe ami nijey obak!"></textarea>
 
-<div class="card" id="talk">
-<h2>🎤 AI TALKING VIDEO</h2>
+      <label>Hugging Face Talking Space ID</label>
+      <input type="text" id="talkSpace" value="vinthony/SadTalker" />
+      <p class="hint">Note: Free GPU queue thakle 30-50 second shomoy lagte pare. Space busy thakle onno active Hugging Face Talking Space-er naam bosate parben.</p>
 
-<p>Upload Character Image</p>
-<input type="file" id="photo" accept="image/*">
+      <button class="btn" id="talkBtn" onclick="generateTalkingVideo()">Generate Talking Video</button>
+      <div id="talkStatus" class="status"></div>
 
-<img id="preview" hidden>
+      <div id="talkResultBox" class="preview-box hidden">
+        <video id="talkVideo" controls playsinline></video>
+      </div>
+    </div>
 
-<textarea id="script"
-placeholder="Write your dialogue..."></textarea>
+    <!-- TAB 3: TEXT TO AI VIDEO -->
+    <div id="tab-video" class="card">
+      <label>Video Scene Prompt</label>
+      <textarea id="vidPrompt" rows="3" placeholder="Example: Cinematic close-up of coffee pouring into a glass cup on a sunny morning table, 4k realistic"></textarea>
 
-<select id="language">
-<option>Hindi</option>
-<option>English</option>
-<option>Bengali</option>
-</select>
+      <label>Hugging Face Text-to-Video Space ID</label>
+      <input type="text" id="vidSpace" value="Lightricks/LTX-Video-Distilled" />
+      <p class="hint">Hugging Face-er je kono public Text-to-Video Space ID ekhane dilei kaaj korbe.</p>
 
-<button onclick="demo('Talking Video')">
-Generate Talking Video
-</button>
-</div>
+      <button class="btn" id="vidBtn" onclick="generateTextVideo()">Generate AI Video</button>
+      <div id="vidStatus" class="status"></div>
 
-<div class="card" id="dance">
-<h2>💃 AI DANCE GENERATOR</h2>
+      <div id="vidResultBox" class="preview-box hidden">
+        <video id="textVideo" controls playsinline></video>
+      </div>
+    </div>
+  </div>
 
-<textarea placeholder="Describe dance style..."></textarea>
+  <script>
+    let currentImageBlob = null;
 
-<button onclick="demo('Dance Generator')">
-Generate Dance Video
-</button>
-</div>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
 
-<div class="card" id="ugc">
-<h2>🛍️ PRODUCT UGC GENERATOR</h2>
+    // 1. FREE TEXT TO UGC IMAGE (Pollinations.ai)
+    async function generateImage() {
+      const prompt = document.getElementById('imgPrompt').value.trim();
+      if (!prompt) return alert('Age ekta prompt likhun!');
 
-<input type="text" placeholder="Product Name">
+      const [w, h] = document.getElementById('imgRatio').value.split('x');
+      const btn = document.getElementById('imgBtn');
+      const status = document.getElementById('imgStatus');
+      const box = document.getElementById('imgResultBox');
 
-<textarea placeholder="Write product review script..."></textarea>
+      btn.disabled = true;
+      status.textContent = 'UGC photo toiri hocche... (5-10 sec)';
+      box.classList.add('hidden');
 
-<button onclick="demo('Product UGC')">
-Generate UGC Video
-</button>
-</div>
+      try {
+        const ugcPrompt = encodeURIComponent(prompt + ', authentic UGC style photo, shot on smartphone, natural lighting, realistic skin texture');
+        const seed = Math.floor(Math.random() * 1000000);
+        const url = `https://image.pollinations.ai/prompt/${ugcPrompt}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
 
-<div id="status"></div>
+        const res = await fetch(url);
+        currentImageBlob = await res.blob();
+        const objUrl = URL.createObjectURL(currentImageBlob);
 
-</div>
+        document.getElementById('generatedImg').src = objUrl;
+        box.classList.remove('hidden');
+        status.textContent = 'Photo ready!';
+      } catch (err) {
+        status.textContent = 'Error hoyeche, abar try korun.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-<footer>
-MY AI UGC STUDIO © 2026
-</footer>
+    function downloadImage() {
+      if (!currentImageBlob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(currentImageBlob);
+      a.download = 'ugc-photo.jpg';
+      a.click();
+    }
 
-<script>
+    function useInTalkTab() {
+      if (!currentImageBlob) return;
+      document.getElementById('avatarPreview').src = URL.createObjectURL(currentImageBlob);
+      document.getElementById('avatarPreviewWrap').classList.remove('hidden');
+      switchTab('talk', document.querySelectorAll('.tab-btn')[1]);
+    }
 
-function openTool(id){
-document.getElementById(id).scrollIntoView({
-behavior:"smooth"
-});
-}
+    function previewUploadedPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentImageBlob = file;
+      document.getElementById('avatarPreview').src = URL.createObjectURL(file);
+      document.getElementById('avatarPreviewWrap').classList.remove('hidden');
+    }
 
-function demo(name){
-document.getElementById("status").innerText =
-name + " interface ready. AI connection pending.";
-}
+    // 2. FREE TALKING AVATAR (TTS + Hugging Face Gradio Space)
+    async function generateTalkingVideo() {
+      const script = document.getElementById('talkScript').value.trim();
+      const spaceId = document.getElementById('talkSpace').value.trim();
+      if (!currentImageBlob) return alert('Age ekta photo upload korun ba Tab 1 theke banan!');
+      if (!script) return alert('Creator ki bolbe shei script-ta likhun!');
 
-document.getElementById("photo").onchange=function(e){
+      const btn = document.getElementById('talkBtn');
+      const status = document.getElementById('talkStatus');
+      const box = document.getElementById('talkResultBox');
 
-let file=e.target.files[0];
+      btn.disabled = true;
+      box.classList.add('hidden');
 
-if(file){
-let img=document.getElementById("preview");
-img.src=URL.createObjectURL(file);
-img.hidden=false;
-}
+      try {
+        status.textContent = 'Step 1/2: Script theke AI Voice banano hocche...';
+        const ttsClient = await window.GradioClient.connect("innoai/Edge-TTS-Text-to-Speech");
+        const ttsRes = await ttsClient.predict("/tts_interface", {
+          text: script,
+          voice: "en-IN-NeerjaNeural - en-IN (Female)",
+          rate: 0,
+          pitch: 0
+        });
+        const audioUrl = ttsRes.data[0].url;
+        const audioBlob = await fetch(audioUrl).then(r => r.blob());
 
-};
+        status.textContent = `Step 2/2: ${spaceId} GPU-te lip-sync video banano hocche (30-50s)...`;
+        const talkClient = await window.GradioClient.connect(spaceId);
+        const vidRes = await talkClient.predict("/test", {
+          source_image: currentImageBlob,
+          driven_audio: audioBlob,
+          preprocess: "crop",
+          still_mode: true,
+          use_enhancer: false
+        });
 
-</script>
+        const finalVideoUrl = vidRes.data[0].url || vidRes.data[0];
+        document.getElementById('talkVideo').src = finalVideoUrl;
+        box.classList.remove('hidden');
+        status.textContent = 'Talking UGC Video Ready!';
+      } catch (err) {
+        console.error(err);
+        status.textContent = 'Space-ti ekhon busy ba sleeping mode-e ache. Hugging Face-e giye space-ta wake up korun ba onno space ID din.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
+    // 3. FREE TEXT TO VIDEO (Hugging Face Gradio Space)
+    async function generateTextVideo() {
+      const prompt = document.getElementById('vidPrompt').value.trim();
+      const spaceId = document.getElementById('vidSpace').value.trim();
+      if (!prompt) return alert('Age ekta video prompt likhun!');
+
+      const btn = document.getElementById('vidBtn');
+      const status = document.getElementById('vidStatus');
+      const box = document.getElementById('vidResultBox');
+
+      btn.disabled = true;
+      box.classList.add('hidden');
+      status.textContent = `${spaceId}-e video generate hocche... (30-60 sec lagte pare)`;
+
+      try {
+        const client = await window.GradioClient.connect(spaceId);
+        const result = await client.predict(0, [prompt]);
+        const videoUrl = result.data[0].url || result.data[0];
+
+        document.getElementById('textVideo').src = videoUrl;
+        box.classList.remove('hidden');
+        status.textContent = 'AI Video Ready!';
+      } catch (err) {
+        console.error(err);
+        status.textContent = 'Ei free GPU space-ta ekhon busy ache. Kichukkhon por abar try korun.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
 </body>
 </html>
+
