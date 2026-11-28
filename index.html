@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MY AI UGC STUDIO</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#080b16;
+color:white;
+font-family:Arial,sans-serif;
+}
+
+header{
+padding:25px 15px;
+background:#11182b;
+text-align:center;
+border-bottom:1px solid #343b55;
+}
+
+header h1{
+color:#a18aff;
+font-size:25px;
+}
+
+header p{color:#aaa}
+
+.container{
+max-width:850px;
+margin:auto;
+padding:18px;
+}
+
+.card{
+background:#151d32;
+padding:20px;
+border-radius:15px;
+margin-bottom:18px;
+border:1px solid #303b58;
+}
+
+h2{
+color:#a18aff;
+font-size:19px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:12px;
+border:0;
+border-radius:9px;
+background:#765cff;
+color:white;
+font-size:15px;
+font-weight:bold;
+}
+
+input,textarea,select{
+width:100%;
+padding:13px;
+margin-top:12px;
+border-radius:8px;
+background:#0b1224;
+border:1px solid #394461;
+color:white;
+}
+
+textarea{height:100px}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.grid button{
+background:#252f4b;
+}
+
+#preview{
+max-width:100%;
+margin-top:15px;
+border-radius:10px;
+}
+
+#status{
+color:#9cffb0;
+margin-top:15px;
+}
+
+footer{
+text-align:center;
+padding:25px;
+color:#999;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>MY AI UGC STUDIO</h1>
+<p>Your Personal AI Creator Studio</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>✨ AI CREATOR STUDIO</h2>
+<p>Welcome to your personal AI workspace.</p>
+
+<div class="grid">
+<button onclick="openTool('image')">AI Image</button>
+<button onclick="openTool('talk')">Talking Photo</button>
+<button onclick="openTool('dance')">AI Dance</button>
+<button onclick="openTool('ugc')">Product UGC</button>
+</div>
+</div>
+
+<div class="card" id="image">
+<h2>🎨 AI IMAGE GENERATOR</h2>
+
+<textarea id="imagePrompt"
+placeholder="Describe your AI character..."></textarea>
+
+<button onclick="demo('Image Generator')">
+Generate Image
+</button>
+</div>
+
+<div class="card" id="talk">
+<h2>🎤 AI TALKING VIDEO</h2>
+
+<p>Upload Character Image</p>
+<input type="file" id="photo" accept="image/*">
+
+<img id="preview" hidden>
+
+<textarea id="script"
+placeholder="Write your dialogue..."></textarea>
+
+<select id="language">
+<option>Hindi</option>
+<option>English</option>
+<option>Bengali</option>
+</select>
+
+<button onclick="demo('Talking Video')">
+Generate Talking Video
+</button>
+</div>
+
+<div class="card" id="dance">
+<h2>💃 AI DANCE GENERATOR</h2>
+
+<textarea placeholder="Describe dance style..."></textarea>
+
+<button onclick="demo('Dance Generator')">
+Generate Dance Video
+</button>
+</div>
+
+<div class="card" id="ugc">
+<h2>🛍️ PRODUCT UGC GENERATOR</h2>
+
+<input type="text" placeholder="Product Name">
+
+<textarea placeholder="Write product review script..."></textarea>
+
+<button onclick="demo('Product UGC')">
+Generate UGC Video
+</button>
+</div>
+
+<div id="status"></div>
+
+</div>
+
+<footer>
+MY AI UGC STUDIO © 2026
+</footer>
+
+<script>
+
+function openTool(id){
+document.getElementById(id).scrollIntoView({
+behavior:"smooth"
+});
+}
+
+function demo(name){
+document.getElementById("status").innerText =
+name + " interface ready. AI connection pending.";
+}
+
+document.getElementById("photo").onchange=function(e){
+
+let file=e.target.files[0];
+
+if(file){
+let img=document.getElementById("preview");
+img.src=URL.createObjectURL(file);
+img.hidden=false;
+}
+
+};
+
+</script>
+
+</body>
+</html>
